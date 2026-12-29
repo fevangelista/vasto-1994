@@ -1,0 +1,8 @@
+node_modules
+renders
+dist
+# family photographs: never saved in the history
+references
+photos
+.DS_Store
+__pycache__
