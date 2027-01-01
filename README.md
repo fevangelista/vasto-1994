@@ -30,9 +30,12 @@ photographed it, filled in. Street names are today's, from OpenStreetMap; they a
 
 Guessed in the new places: heights and fronts of ordinary town houses, the exact front of the pink palazzo, umbrella colours in the 1990s
 (the 1994 photo shows the rows, not the colours), the shape of the headland and valley at Punta Aderci (the elevation data misses them), and the
-log railing there, which may be newer: the nature reserve dates from 1998. At No. 2: where the two citrus trees stand and the line of the netted fence.
+log railing there, which may be newer: the nature reserve dates from 1998. At No. 2: the line of the netted fence.
 
-Imagined: the back and north side of No. 2, the kitchen garden, the red cat, neighbours' house colours and windows,
+From memory: the side yard south of No. 2, about 8 m deep, with a cone-shaped conifer, a mandarin, a fig and a lemon from the lane back, then open space.
+
+Imagined: the back and north side of No. 2, the kitchen garden and where it lay (it was moved off the drive that shows in the 1994 photo), the crop in the field to the east,
+what the long building and the white rows to the south were (drawn as a shed and plastic tunnels), the red cat, neighbours' house colours and windows,
 the exact spot of the ruin (placed on a pale mark in the 1994 photo). The Vespa comes from an older photo, the Fiesta from 2004.
 Fava beans are near the end of their season in June, so the lower pods are already black.
 
@@ -40,4 +43,5 @@ Fava beans are near the end of their season in June, so the lower pods are alrea
 `tools/casa.py references public/data/casa.jpg` rebuilds the casa's front.
 `tools/prep.py <sources> public/data` rebuilds the data; it needs numpy, scipy and Pillow, and in `<sources>` the folders `ortho/` (1994 photo tiles), `dem/` (terrain tiles) and `osm/` (`big.json` covers the wide map, `courts.json` the buildings around a courtyard).
 `src/places.js` holds Punta Aderci, the old town and the marina, `src/horse.js` the horse.
+`src/around.js` corrects the modern map close to No. 2 from the 1994 photo: the clearing and track, the drive, open fields, the unfinished road, the nursery.
 `src/no2.js` is the house, `src/place.js` lays out the yard and lane, `src/animals.js` has the dog and cats (`COATS` sets their colours).

@@ -10,8 +10,8 @@ The scene stays in the 1990s. The 1994 aerial photo decides what stood where; th
 |---|---|---|---|
 | IMG_2505 | 15 May 2015 | Front steps, red climbing roses, dark conifer, front door | Panelled door with strip curtain, porch slab, globe lamp, bell plate, sloped parapet, thick red handrail, green netting on the fence |
 | Side of house detail | 14 Jul 2019 | South wall, garden trees, things leaning on the wall | Vertical grey-green rain stains (kept lighter than in 2019), blue-grey base, green tub |
-| IMG_0444 | 14 Jul 2019 | A ripe orange on the branch | Orange tree by the side path |
-| IMG_0445 | 14 Jul 2019 | A green citrus fruit, large leaves | Second citrus tree |
+| IMG_0444 | 14 Jul 2019 | A ripe orange on the branch | The mandarin in the side yard |
+| IMG_0445 | 14 Jul 2019 | A green citrus fruit, large leaves | The lemon in the side yard |
 
 ## `Vasto Downtown/` (12)
 
