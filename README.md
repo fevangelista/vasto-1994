@@ -6,6 +6,8 @@ A walkable 3D scene drawn with the painterly renderer from `../highlands` (copie
     npm install
     npm run dev      # http://127.0.0.1:5181
 
+Online at https://fevangelista.github.io/vasto-1994/ (about 30 MB to load; best on a computer, since walking uses the keyboard). Every push to `main` publishes it again.
+
 ## Map mode
 
 The View / Map switch at the top (or N) turns the whole view into a map: the 1994 aerial photo the ground itself is drawn from. The world goes on underneath.
