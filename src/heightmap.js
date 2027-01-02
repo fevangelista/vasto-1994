@@ -1,6 +1,7 @@
 // Loads what tools/prep.py made from the 1994 aerial photo, the elevation tiles and OpenStreetMap.
 import * as THREE from 'three';
 import { clamp, smooth, lerp } from './noise.js';
+import { shape } from './shape.js';
 
 export const SIZE = 12288, N = 2049; // metres, samples per side (6 m)
 export const CORE = 1536; // the side of a detailed square; there is one round each place
@@ -13,12 +14,15 @@ const bin = async (u) => (await fetch(u)).arrayBuffer();
 export const PLACES = ['home', 'aderci', 'citta', 'marina'];
 export async function loadLand(base = 'data/') {
   const others = Promise.all(PLACES.slice(1).map(async (n) => ({ n, core: await image(`${base}core_${n}.png`), trees: new Float32Array(await bin(`${base}trees_${n}.bin`)) })));
-  const [scene, raw, trees, far, core, wide] = await Promise.all([fetch(base + 'scene.json').then((r) => r.json()), bin(base + 'height.bin'), bin(base + 'trees.bin'), bin(base + 'far.bin'), image(base + 'core.png'), image(base + 'wide.png')]);
+  const [scene, raw, trees, far, core, wide, centro] = await Promise.all([fetch(base + 'scene.json').then((r) => r.json()), bin(base + 'height.bin'), bin(base + 'trees.bin'), bin(base + 'far.bin'), image(base + 'core.png'), image(base + 'wide.png'), fetch(base + 'centro.json').then((r) => r.json())]);
+  scene.centro = centro;
   const h = Float32Array.from(new Uint16Array(raw), (v) => v / 100 - 50);
   const at = (x, z) => { const u = clamp((x / SIZE + 0.5) * (N - 1), 0, N - 1.001), v = clamp((z / SIZE + 0.5) * (N - 1), 0, N - 1.001), i = u | 0, j = v | 0, s = u - i, t = v - j, k = j * N + i; return (h[k] * (1 - s) + h[k + 1] * s) * (1 - t) + (h[k + N] * (1 - s) + h[k + N + 1] * s) * t; };
   // A level yard for the first house, easing back into the slope.
   const y0 = at(2, 2);
   for (let j = 1012; j < 1037; j++) for (let i = 1012; i < 1037; i++) { const x = i * CELL - SIZE / 2, z = j * CELL - SIZE / 2, d = Math.hypot(x - 4, z - 2), k = j * N + i; h[k] = lerp(h[k], y0 + (h[k] - y0) * 0.12, smooth(42, 20, d)); }
+
+  shape(h, N, SIZE);
 
   const surf = new Uint16Array(N * N * 4), hf = THREE.DataUtils.toHalfFloat;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -27,7 +31,11 @@ export async function loadLand(base = 'data/') {
   }
   const tHeight = new THREE.DataTexture(h, N, N, THREE.RedFormat, THREE.FloatType); tHeight.internalFormat = 'R32F'; tHeight.minFilter = tHeight.magFilter = THREE.NearestFilter; tHeight.needsUpdate = true;
   const tSurf = new THREE.DataTexture(surf, N, N, THREE.RGBAFormat, THREE.HalfFloatType); tSurf.minFilter = tSurf.magFilter = THREE.LinearFilter; tSurf.needsUpdate = true;
-  const places = [{ n: 'home', core, trees: new Float32Array(trees) }, ...(await others)]; places.forEach((p, i) => { p.i = i; p.c = scene.places[p.n].c; });
+  const places = [{ n: 'home', core, trees: new Float32Array(trees) }, ...(await others)]; { // the harbour has no detailed square of its own: its picture is cut from the wide one, where blue means woods and not bare ground
+    const c = [820, -4980], n = 1024, cv = new OffscreenCanvas(n, n), g = cv.getContext('2d', { willReadFrequently: true }), k = wide.n / SIZE; g.imageSmoothingQuality = 'high'; g.drawImage(wide.c, (c[0] - CORE / 2 + SIZE / 2) * k, (c[1] - CORE / 2 + SIZE / 2) * k, CORE * k, CORE * k, 0, 0, n, n); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff0'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'source-over';
+    scene.places.porto = { c }; places.push({ n: 'porto', core: { c: cv, g, n }, trees: new Float32Array(0) }); for (const b of scene.bld) if (!b.c && Math.abs(b.p[0][0] - c[0]) < 750 && Math.abs(b.p[0][1] - c[1]) < 750) b.c = 5;
+  }
+  places.forEach((p, i) => { p.i = i; p.c = scene.places[p.n].c; });
   return { data: h, scene, places, height: at, tHeight, tSurf, trees: new Float32Array(trees), far: new Float32Array(far), core, wide, finish() { places.forEach((p) => { p.tCore = tex(p.core.c); }); return { tCore: places[0].tCore, tWide: tex(wide.c) }; } };
 }
 

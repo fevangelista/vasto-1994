@@ -37,6 +37,9 @@ const SPECIES = {
   cat: { H: 0.2, stride: 0.12, lift: 0.032, leg: [0.1, 0.107], foot: 0.014, fz: 0.115, hz: -0.135, wide: 0.036, fur: 0.012, shells: 11, dense: 620, walk: 0.55, run: 2.6, neck: [0, 0.03, 0.142], tail: [9, 0.036, 0.0095], tailUp: 0.2, sitH: 0.128, lieH: 0.066 },
 };
 
+// The body from above, nose to tail: [along, half width]. Used to keep every part of it out of things and of each other.
+const SHAPE = { dog: [[0.7, 0.12], [0.35, 0.16], [0, 0.16], [-0.4, 0.15], [-0.72, 0.05]], cat: [[0.22, 0.05], [0.06, 0.07], [-0.14, 0.07], [-0.34, 0.03]] };
+
 export class Beast {
   constructor(kind, coat, opt) {
     Object.assign(this, { kind, S: SPECIES[coat.species || kind], ...opt }); const S = this.S; this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body);
@@ -76,7 +79,18 @@ export class Beast {
     this.r = rng(opt.seed); this.yaw = this.r() * 6; this.speed = 0; this.cyc = 0; this.t = this.r() * 50; this.sit = this.lie = this.curl = 0; this.mood = 'idle'; this.wait = 2 + this.r() * 3; this.look = 0; this.lookY = 0; this.y = null; this.goal = null; this.called = 0;
   }
   call() { this.called = this.kind === 'dog' ? 22 : 14; this.wait = 0; this.mood = 'come'; }
-  // world: height(x,z), free(x,z), clear(a,b), rest spots, player position
+  // Slides the whole body clear of walls, furniture, trunks, the others and your legs; if there is no room, it stays as it was.
+  settle(w, x0, z0, yaw0) {
+    const body = SHAPE[this.kind]; let bad = false;
+    for (let n = 0; n < 6; n++) {
+      bad = false; const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), away = (x, z, r, X, Z, R) => { const dx = x - X, dz = z - Z, d = Math.hypot(dx, dz) || 1e-3, k = r + R - d; if (k > 0) { this.x += (dx / d) * k * 0.5; this.z += (dz / d) * k * 0.5; } };
+      if (n < 3) for (const [a, r] of body) { const x = this.x + sn * a, z = this.z + cs * a; if (w.legs) away(x, z, r, w.me.x, w.me.z, 0.25); for (const b of w.beasts) if (b !== this) for (const [c, R] of SHAPE[b.kind]) away(x, z, r, b.x + Math.sin(b.yaw) * c, b.z + Math.cos(b.yaw) * c, R); }
+      for (const [a, r] of body) { const x = this.x + sn * a, z = this.z + cs * a, o = w.push(x, z, r); if (o) { this.x += o[0] - x; this.z += o[1] - z; bad = true; } }
+      if (!bad && n > 2) break;
+    }
+    if (bad && !this.trapped) { this.x = x0; this.z = z0; this.yaw = yaw0; } this.trapped = body.some(([a, r]) => w.push(this.x + Math.sin(this.yaw) * a, this.z + Math.cos(this.yaw) * a, r - 0.02));
+  }
+  // world: height(x,z), push(x,z,r), clear(a,b), the other animals, player position
   decide(w) {
     const r = this.r(), dp = Math.hypot(w.me.x - this.x, w.me.z - this.z);
     if (this.kind === 'dog' && dp > 9 && dp < 220 && w.walking) { this.mood = 'come'; this.called = 9; return; }
@@ -86,11 +100,12 @@ export class Beast {
   update(dt, w) {
     const S = this.S, dog = this.kind === 'dog', me = w.me, dx0 = me.x - this.x, dz0 = me.z - this.z, dp = Math.hypot(dx0, dz0); this.t += dt; this.called = Math.max(0, this.called - dt); let want = 0, turn = 0;
     if (this.mood === 'come') { const stop = dog ? 1.9 : 1.5; if (!this.called && dp < 6) { this.mood = 'sit'; this.wait = 6; } else if (dp > stop + (this.near ? 1.4 : 0)) { this.near = false; const v = dog ? (dp > 6 ? S.run * clamp(dp / 14, 1, 1.9) : S.walk * 1.4) : dp > 5 ? S.run * 0.7 : S.walk * 1.2; want = v; turn = Math.atan2(dx0, dz0); if (!w.clear(this.x, this.z, this.x + (dx0 / dp) * 2.2, this.z + (dz0 / dp) * 2.2)) { for (const q of [0.6, -0.6, 1.1, -1.1, 1.7, -1.7, 2.4]) if (w.clear(this.x, this.z, this.x + Math.sin(turn + q) * 2.4, this.z + Math.cos(turn + q) * 2.4)) { turn += q; break; } } if (!this.called) this.called = 1; } else { this.near = true; if (!this.called) this.mood = 'sit'; this.wait = 7; } }
-    else if (this.mood === 'go') { const gx = this.goal[0] - this.x, gz = this.goal[1] - this.z, d = Math.hypot(gx, gz); if (d < 0.25 || !w.free(this.x + Math.sin(this.yaw) * 0.5, this.z + Math.cos(this.yaw) * 0.5)) { this.mood = 'idle'; this.wait = 1 + this.r() * 3; } else { want = this.pace; turn = Math.atan2(gx, gz); } }
+    else if (this.mood === 'go') { const gx = this.goal[0] - this.x, gz = this.goal[1] - this.z, d = Math.hypot(gx, gz); if (d < 0.25 || this.stuck > 0.6) { this.mood = 'idle'; this.wait = 1 + this.r() * 3; } else { want = this.pace; turn = Math.atan2(gx, gz); } }
     else { this.wait -= dt; if (this.wait <= 0 || (dog && w.walking && dp > 12 && dp < 220)) this.decide(w); }
     const up = 1 - Math.max(this.sit, this.lie); want *= up > 0.85 ? 1 : 0; this.speed += (want - this.speed) * Math.min(1, dt * 5);
-    if (want) { let d = turn - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += clamp(d, -1, 1) * Math.min(1, dt * (dog ? 4 : 5)); }
-    const nx = this.x + Math.sin(this.yaw) * this.speed * dt, nz = this.z + Math.cos(this.yaw) * this.speed * dt; if (w.free(nx, nz)) { this.x = nx; this.z = nz; } else this.speed *= 0.5;
+    const yaw0 = this.yaw; if (want) { if (this.mood === 'come' && this.veerT) turn += this.veer; let d = turn - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += clamp(d, -1, 1) * Math.min(1, dt * (dog ? 4 : 5)); }
+    const step = this.speed * dt, x0 = this.x, z0 = this.z; this.x += Math.sin(this.yaw) * step; this.z += Math.cos(this.yaw) * step; this.settle(w, x0, z0, yaw0);
+    const went = Math.hypot(this.x - x0, this.z - z0); this.stuck = want > 0.1 && went < step * 0.35 ? (this.stuck || 0) + dt : 0; if (this.stuck > 0.6 && this.mood === 'come') { this.veer = this.r() < 0.5 ? -1.5 : 1.5; this.veerT = 1.1; } this.veerT = Math.max(0, (this.veerT || 0) - dt);
     const e = Math.min(1, dt * 2.4), idle = this.speed < 0.05; this.sit += ((this.mood === 'sit' || (this.mood === 'come' && this.near && idle) ? 1 : 0) - this.sit) * e; this.lie += ((this.mood === 'lie' ? 1 : 0) - this.lie) * e;
     this.pose(dt, w, dp, dx0, dz0);
   }

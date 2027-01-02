@@ -6,15 +6,19 @@ import { railing, opening } from './houses.js';
 
 const WHITE = '#d3d0c8', BASE = '#66707f', RED = '#a5452f', SASH = '#7b3524', CONC = '#c9c6be', RUST = '#a4573f';
 export const BAYS = [[-7.3, -13, 5.3, -6.1], [-1.3, -6.1, 10.7, 0.5], [-1.3, 0.5, 10.7, 6.8], [-7.4, 6.8, 4.7, 13.7]];
+export const STAIRS = [[-7.9, -7.3], [-4.6, -7.4], [2.2, -7.4]], VERANDA = [5.3, 8.7, -12.8, -9.6, -6.35]; // steps up to the other three doors: [w, where the floor begins]
 export const TERRACE = [4.7, 6.8, 10.7, 13.7], COURT = [-7.4, -6.1, -1.3, 6.8];
 const LOGGIA = [2.5, 11.2, 4.1]; // from here to the south-east corner, and its floor
 const FLOOR = 1.1, EAVE = 7, FIN = 10;
 const rect = ([a, b, c, d]) => [[a, b], [c, b], [c, d], [a, d]];
 export const outline = [...BAYS, TERRACE, COURT].map(rect);
 
-function vault(s, [u0, w0, u1, w1]) { // the arch crosses the bay from lane side to garden side
+// Four villas side by side, each under its own roof; the colours and the skylights [u, w] come from the aerial view.
+const ROOFS = [['#4b4749', [[-4.4, -8.5], [3.1, -11.1], [3.2, -7.6]]], ['#575152', [[1.2, -4.4], [1.3, -1], [9, -1.5]]], ['#5f463f', [[1.3, 2.2], [1.2, 5.6], [8.9, 2.8]]], ['#8e4236', [[-4.5, 9.4], [3.2, 8.7]]]];
+function vault(s, [u0, w0, u1, w1], [color, lights]) { // the arch crosses the bay from lane side to garden side
   const n = 20, a = u0 - 0.45, b = u1 + 0.45, rise = 2.2, at = (i) => { const f = i / n; return [a + (b - a) * f, EAVE + 0.3 + rise * (1 - Math.abs(2 * f - 1) ** 2.7)]; };
-  for (let i = 0; i < n; i++) { const [x0, y0] = at(i), [x1, y1] = at(i + 1), L = 0.9; s.quad([x0, y0, w1], [x1, y1, w1], [x1, y1, w0 - 0.15], [x0, y0, w0 - 0.15], '#8e4236', K.sheet, [i * L, 0, (i + 1) * L, 0, (i + 1) * L, w1 - w0, i * L, w1 - w0]); s.quad([x1, EAVE, w0 - 0.02], [x0, EAVE, w0 - 0.02], [x0, y0, w0 - 0.02], [x1, y1, w0 - 0.02], WHITE, K.render); }
+  for (let i = 0; i < n; i++) { const [x0, y0] = at(i), [x1, y1] = at(i + 1), L = 0.9; s.quad([x0, y0, w1], [x1, y1, w1], [x1, y1, w0 - 0.15], [x0, y0, w0 - 0.15], color, K.sheet, [i * L, 0, (i + 1) * L, 0, (i + 1) * L, w1 - w0, i * L, w1 - w0]); s.quad([x1, EAVE, w0 - 0.02], [x0, EAVE, w0 - 0.02], [x0, y0, w0 - 0.02], [x1, y1, w0 - 0.02], WHITE, K.render); }
+  for (const [u, w] of lights) { const y = EAVE + 0.3 + rise * (1 - Math.abs((2 * (u - a)) / (b - a) - 1) ** 2.7); s.box(u - 0.55, y - 0.35, w - 0.45, u + 0.55, y + 0.14, w + 0.45, '#e6e4dc', K.paint); s.quad([u - 0.42, y + 0.15, w + 0.33], [u + 0.42, y + 0.15, w + 0.33], [u + 0.42, y + 0.15, w - 0.33], [u - 0.42, y + 0.15, w - 0.33], '#3a4650', K.glass); }
   s.box(a, EAVE - 0.02, w0 - 0.1, u0 + 0.02, EAVE + 0.32, w1, CONC, K.stone); s.box(u1 - 0.02, EAVE - 0.02, w0 - 0.1, b, EAVE + 0.32, w1, CONC, K.stone);
 }
 
@@ -35,7 +39,7 @@ export function no2(s, potPlant) {
   for (const b of BAYS) {
     if (b === BAYS[3]) { const [a, c, d, e] = b; s.box(a, -1.6, c, d, LOGGIA[2], e, WHITE, K.render); s.box(a, LOGGIA[2], c, LOGGIA[0], H, e, WHITE, K.render); s.box(LOGGIA[0], LOGGIA[2], c, d, H, LOGGIA[1], WHITE, K.render); s.box(LOGGIA[0], H - 0.15, LOGGIA[1], d, H, e, WHITE, K.render); railing(s, [d - 0.06, LOGGIA[1]], [d - 0.06, e - 0.3], LOGGIA[2], 0.95, RUST); } // an open loggia in the top corner
     else s.box(b[0], -1.6, b[1], b[2], H, b[3], WHITE, K.render);
-    s.box(b[0] - 0.03, -1.6, b[1] - 0.03, b[2] + 0.03, 1.3, b[3] + 0.03, BASE, K.render); vault(s, b);
+    s.box(b[0] - 0.03, -1.6, b[1] - 0.03, b[2] + 0.03, 1.3, b[3] + 0.03, BASE, K.render); vault(s, b, ROOFS[BAYS.indexOf(b)]); if (b === BAYS[0]) s.box(b[0], H - 0.1, b[1], b[2], FIN, b[1] + 0.28, WHITE, K.render);
     if (b !== BAYS[3]) s.box(b[0], H - 0.1, b[3] - 0.28, b[2], FIN, b[3], WHITE, K.render);
   }
   // the south wall, carried up past the roof, ends with the house; near its far corner a square opening into the loggia shows the sky
@@ -54,16 +58,20 @@ export function no2(s, potPlant) {
   });
   on('S', BAYS[3], () => { for (const i of [0, 1, 2]) opening(s, 4.68 + i * 1.46, 7.72, 1.36, 0.6, { shut: '#b8432f', roll: 1, sash: '#e9e4d8', frame: '#e4e0d6' }); opening(s, 4.7, 4.85, 1.45, 1.45, { shut: '#b8432f', roll: 1, sash: SASH, frame: '#e4e0d6' }); }); s.push(-7.4, 0, 13.7); s.box(0.9, 0.75, 0, 0.96, 0.8, 0.12, '#8d7a4a', K.paint); s.pop();
   s.push(-7.4, 0, 13.7); s.quad([0, 6.9, 0.004], [12.1, 6.9, 0.004], [12.1, 9.98, 0.004], [0, 9.98, 0.004], WHITE, K.render, [0, 0, 1, 0, 1, 1, 0, 1], 1); s.pop(); s.push(3.6, 0.05, 14.15); s.lathe([[0, 0.24], [0.6, 0.29], [0.62, 0.31], [0.6, 0.27], [0.5, 0.26]], '#2f7d5c', K.paint, 16); s.pop(); for (let i = 0; i < 4; i++) s.quad([5.4 + i * 0.32, 0.05, 14.3], [5.6 + i * 0.32, 0.05, 14.3], [5.6 + i * 0.32, 1.5 + (i % 2) * 0.35, 13.74], [5.4 + i * 0.32, 1.5 + (i % 2) * 0.35, 13.74], '#9a8a70', K.wood);
-  for (const b of [BAYS[1], BAYS[2]]) { on('W', b, (L) => { roll(L * 0.3, 4.6, 1.2, 1.4, 0.4); roll(L * 0.72, 4.6, 1.2, 1.4, 0.7); }); on('E', b, (L) => { roll(L * 0.28, 4.6, 1.3, 1.4, 0.5); opening(s, L * 0.7, 3.95, 1.3, 2.25, { shut: RED, roll: 0.35, sash: SASH, door: true }); s.box(L * 0.42, 3.75, 0, L * 0.96, 3.9, 1.2, CONC, K.stone); railing(s, [L * 0.42, 1.15], [L * 0.96, 1.15], 3.9, 0.95, RUST); roll(L * 0.28, 1.95, 1.3, 1.3, 0.3); roll(L * 0.7, 1.95, 1.3, 1.3, 0.6); }); }
-  on('W', BAYS[0], (L) => { slit(1.6, 4.95, 1.55); slit(1.6, 2.15, 1.5); roll(4.4, 4.95, 1.25, 1.35, 0.6); roll(4.4, 2.35, 1.25, 1.2, 0.4); }); on('N', BAYS[0], (L) => { roll(3, 4.95, 1.2, 1.35, 0.5); roll(9, 4.95, 1.2, 1.35, 0.9); roll(9, 2.2, 1.2, 1.35, 0.5); }); on('E', BAYS[0], (L) => roll(L / 2, 4.6, 1.3, 1.4, 0.6));
-  on('E', TERRACE, (L) => { opening(s, L / 2, 0.05, 2.6, 2.4, { shut: RED, garage: true, door: true }); });
+  for (const b of [BAYS[1], BAYS[2]]) { on('W', b, (L) => { door(s, b === BAYS[1] ? 4.4 : 2.2); roll(L * 0.3, 4.6, 1.2, 1.4, 0.4); roll(L * 0.72, 4.6, 1.2, 1.4, 0.7); }); on('E', b, (L) => { roll(L * 0.28, 4.6, 1.3, 1.4, 0.5); opening(s, L * 0.7, 3.95, 1.3, 2.25, { shut: RED, roll: 0.35, sash: SASH, door: true }); s.box(L * 0.42, 3.75, 0, L * 0.96, 3.9, 1.2, CONC, K.stone); railing(s, [L * 0.42, 1.15], [L * 0.96, 1.15], 3.9, 0.95, RUST); roll(L * 0.28, 1.95, 1.3, 1.3, 0.3); roll(L * 0.7, 1.95, 1.3, 1.3, 0.6); }); }
+  on('W', BAYS[0], (L) => { slit(1.6, 4.95, 1.55); slit(1.6, 2.15, 1.5); roll(4.4, 4.95, 1.25, 1.35, 0.6); roll(3.6, 2.35, 1.25, 1.2, 0.4); door(s, 5.75); }); on('N', BAYS[0], (L) => { roll(3, 4.95, 1.2, 1.35, 0.5); roll(9, 4.95, 1.2, 1.35, 0.9); roll(9, 2.2, 1.2, 1.35, 0.5); }); on('E', BAYS[0], (L) => roll(L / 2, 4.6, 1.3, 1.4, 0.6));
+  on('E', TERRACE, (L) => { opening(s, L / 2, 0.05, 1.3, 2.15, { shut: RED, sash: SASH, door: true }); });
 
   // the raised court between the arms: a glazed veranda with a terrace on top
   const [c0, d0, c1, d1] = COURT; s.box(c0, -1.6, d0, c1, FLOOR, d1, BASE, K.render); s.box(c0 - 0.06, FLOOR - 0.12, d0, c1, FLOOR + 0.02, d1, '#d8d2c6', K.stone);
-  const vu = -5.2, v0 = -0.8, top = 3.7; s.box(vu - 0.25, top, v0 - 0.25, c1, top + 0.16, d1, CONC, K.stone); railing(s, [vu, v0], [vu, d1 - 0.1], top + 0.16, 0.9, RUST); railing(s, [vu, v0], [c1, v0], top + 0.16, 0.9, RUST);
+  const vu = -5.2, v0 = 0.55, top = 3.7; s.box(vu - 0.25, top, v0 - 0.25, c1, top + 0.16, d1, CONC, K.stone); railing(s, [vu, v0], [vu, d1 - 0.1], top + 0.16, 0.9, RUST); railing(s, [vu, v0], [c1, v0], top + 0.16, 0.9, RUST);
   const glaze = (p, q, n) => { for (let i = 0; i <= n; i++) { const x = p[0] + ((q[0] - p[0]) * i) / n, z = p[1] + ((q[1] - p[1]) * i) / n; s.box(x - 0.04, FLOOR, z - 0.04, x + 0.04, top, z + 0.04, '#e9e9e4', K.paint); } for (const y of [FLOOR + 0.75, top - 0.5]) s.rod([p[0], y, p[1]], [q[0], y, q[1]], 0.03, '#e9e9e4'); const f = (y0, y1, c, k) => s.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, k, null, 1); f(FLOOR, FLOOR + 0.75, '#dcdad2', K.paint); f(FLOOR + 0.75, top, '#4a5a58', K.glass); };
   glaze([vu, v0], [vu, d1 - 1.7], 5); glaze([vu, v0], [c1, v0], 4);
-  railing(s, [c0 + 0.05, d0 + 0.05], [c0 + 0.05, d1 - 0.05], FLOOR, 0.9, RUST);
+  for (const [a, b] of [[d0 + 0.05, -4.6], [-3.2, 2.2], [3.6, d1 - 0.05]]) railing(s, [c0 + 0.05, a], [c0 + 0.05, b], FLOOR, 0.9, RUST);
+  s.box(c0, -0.5, 0.1, c1, FLOOR + 1.7, 0.3, WHITE, K.render); // the wall between the second and the third villa
+  for (const [w, top] of STAIRS) { s.box(top - 0.9, -0.6, w, -7.3, FLOOR, w + 1.4, '#d2ccc0', K.stone); for (let i = 0; i < 6; i++) s.box(top - 0.9 - 0.31 * (i + 1), -0.6, w, top - 0.9 - 0.31 * i, (FLOOR * (5 - i)) / 6, w + 1.4, '#d2ccc0', K.stone); for (const e of [w + 0.05, w + 1.35]) s.rod([top - 2.7, 0.95, e], [top - 0.9, FLOOR + 0.9, e], 0.03, RUST); }
+  // behind the first villa a low veranda, half under glass and half under tiles
+  { const [x0, x1, z0, zm, z1] = VERANDA; s.box(x0, -1.2, z0, x1, 2.6, z1, '#dcd8ce', K.render); for (const [a, b, c, k] of [[z0 - 0.15, zm, '#9db0ad', K.glass], [zm, z1 + 0.15, '#9a5a40', K.tile]]) s.quad([x0, 3.5, b], [x1 + 0.35, 2.62, b], [x1 + 0.35, 2.62, a], [x0, 3.5, a], c, k, [0, 0, 0, 3.6, b - a, 3.6, b - a, 0]); for (let i = 0; i < 4; i++) { const w = z0 + 0.9 + i * 1.6; s.quad([x1 + 0.02, 0.9, w + 0.6], [x1 + 0.02, 0.9, w - 0.6], [x1 + 0.02, 2.2, w - 0.6], [x1 + 0.02, 2.2, w + 0.6], '#3a4448', K.glass); } }
 
   // steps up along the front wall to the door, with the red handrail, and the low ledge the roses grow behind
   const N = 6, st0 = 10.9, run = 0.31, uo = -8.75; for (let i = 0; i < N; i++) s.box(uo, -0.6, st0 - run * (i + 1), -7.42, (FLOOR * (i + 1)) / N, st0 - run * i, '#d2ccc0', K.stone); s.box(uo, -0.6, d1 - 0.05, -7.42, FLOOR, st0 - run * N, '#d2ccc0', K.stone);

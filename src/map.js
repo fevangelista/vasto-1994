@@ -2,10 +2,10 @@
 // A small one sits in the corner. In map mode it takes over the whole view while the world goes on underneath:
 // it follows you as you walk, can be dragged and zoomed, and a click offers to take you to a spot.
 const $ = (s) => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const FONT = '"Avenir Next",Avenir,"Segoe UI",sans-serif', DOT = { dog: '#ffffff', grigio: '#b9c3cc', rosso: '#f08a3c' };
+const FONT = '"Avenir Next",Avenir,"Segoe UI",sans-serif', DOT = { dog: '#ffffff', grigio: '#b9c3cc', rosso: '#f08a3c', vespa: '#d8352a' };
 // name, x, z, how close you must be before it shows (metres a pixel), where to stand if not right there
 export const SPOTS = [
-  ['Via San Sisto 2', 0, 3, 9], ['Casa abbandonata', 126.5, -981, 6], ['Punta Aderci', -1205, -5590, 20], ['Trabocco', -1297, -5691, 4], ['Porto di Vasto', 760, -5010, 20], ['Faro di Punta Penna', 1073, -4644, 9],
+  ['Via San Sisto 2', 0, 3, 9], ['Casa abbandonata', 126.5, -981, 6], ['Punta Aderci', -1205, -5590, 20], ['Trabocco', -1297, -5691, 4], ['Porto di Vasto', 790, -4900, 20, [762, -4781]], ['Lido Fernando', 2085, 3780, 6, [2045, 3812]], ['Faro di Punta Penna', 1073, -4644, 9],
   ['Piazza Rossetti', 527, 2005, 6], ['Torre di Bassano', 551, 2044, 1.6], ['Cattedrale di San Giuseppe', 683, 1938, 2.4], ["Palazzo d'Avalos", 733, 1977, 2.4, [688, 1957]], ['Palazzo Meninni', 636, 1905, 1.2], ['Castello Caldoresco', 530, 1941, 1.6], ['Santa Maria Maggiore', 628, 2066, 2], ['Loggia Amblingh', 690, 2112, 1.8], ['Torre Diomede', 576, 1717, 1.6], ["Sant'Antonio da Padova", 869, 1706, 1.8], ['Porta Nuova', 743, 1642, 1.4], ['San Michele', 409, 2644, 2.6], ['Pontile', 1779, 3091, 3, [1772, 3095.2]], ['Vasto Marina', 1560, 3330, 20], ['Vasto', 560, 1860, 60],
   ['Punta Vignola', 1543, -2777, 12], ["Santa Maria Incoronata", -295, -1429, 6], ['San Lorenzo', -2219, 508, 12], ['Monteodorisio', -4150, 4900, 20],
 ];
