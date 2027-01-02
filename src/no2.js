@@ -7,6 +7,7 @@ import { railing, opening } from './houses.js';
 const WHITE = '#d3d0c8', BASE = '#66707f', RED = '#a5452f', SASH = '#7b3524', CONC = '#c9c6be', RUST = '#a4573f';
 export const BAYS = [[-7.3, -13, 5.3, -6.1], [-1.3, -6.1, 10.7, 0.5], [-1.3, 0.5, 10.7, 6.8], [-7.4, 6.8, 4.7, 13.7]];
 export const TERRACE = [4.7, 6.8, 10.7, 13.7], COURT = [-7.4, -6.1, -1.3, 6.8];
+const LOGGIA = [2.5, 11.2, 4.1]; // from here to the south-east corner, and its floor
 const FLOOR = 1.1, EAVE = 7, FIN = 10;
 const rect = ([a, b, c, d]) => [[a, b], [c, b], [c, d], [a, d]];
 export const outline = [...BAYS, TERRACE, COURT].map(rect);
@@ -32,13 +33,16 @@ export function no2(s, potPlant) {
   const roll = (x, y, w, h, r = 0.35) => opening(s, x, y, w, h, { shut: RED, roll: r, sash: SASH, frame: '#e4e0d6', lit: x > 2 });
   const slit = (x, y, h) => { opening(s, x, y, 0.55, h, { shut: RED, sash: SASH, frame: '#cfcac0', lit: true, slit: true }); };
   for (const b of BAYS) {
-    s.box(b[0], -1.6, b[1], b[2], H, b[3], WHITE, K.render); s.box(b[0] - 0.03, -1.6, b[1] - 0.03, b[2] + 0.03, 1.3, b[3] + 0.03, BASE, K.render); vault(s, b);
+    if (b === BAYS[3]) { const [a, c, d, e] = b; s.box(a, -1.6, c, d, LOGGIA[2], e, WHITE, K.render); s.box(a, LOGGIA[2], c, LOGGIA[0], H, e, WHITE, K.render); s.box(LOGGIA[0], LOGGIA[2], c, d, H, LOGGIA[1], WHITE, K.render); s.box(LOGGIA[0], H - 0.15, LOGGIA[1], d, H, e, WHITE, K.render); railing(s, [d - 0.06, LOGGIA[1]], [d - 0.06, e - 0.3], LOGGIA[2], 0.95, RUST); } // an open loggia in the top corner
+    else s.box(b[0], -1.6, b[1], b[2], H, b[3], WHITE, K.render);
+    s.box(b[0] - 0.03, -1.6, b[1] - 0.03, b[2] + 0.03, 1.3, b[3] + 0.03, BASE, K.render); vault(s, b);
     if (b !== BAYS[3]) s.box(b[0], H - 0.1, b[3] - 0.28, b[2], FIN, b[3], WHITE, K.render);
   }
-  // the south blade runs on past the house to shelter the terrace, with a square hole that frames the sky
-  const [bu0, , , bw1] = BAYS[3], T = TERRACE, z0 = bw1 - 0.28, hx0 = 8.3, hx1 = 9.9, hy0 = 4.7, hy1 = 6.2;
-  s.box(bu0, H - 0.1, z0, T[2], FIN, bw1, WHITE, K.render); s.box(T[0], -1.6, z0, T[2], hy0, bw1, WHITE, K.render); s.box(T[0], hy0, z0, hx0, H, bw1, WHITE, K.render); s.box(hx1, hy0, z0, T[2], H, bw1, WHITE, K.render); s.box(hx0, hy1, z0, hx1, H, bw1, WHITE, K.render);
-  s.box(T[0], -1.6, T[1], T[2], 3.55, T[3] - 0.28, WHITE, K.render); s.box(T[0], 3.55, T[1], T[2] + 0.12, 3.7, T[3] - 0.28, CONC, K.stone); railing(s, [T[2], T[1] + 0.05], [T[2], T[3] - 0.35], 3.7, 0.95, RUST);
+  // the south wall, carried up past the roof, ends with the house; near its far corner a square opening into the loggia shows the sky
+  const [bu0, , bu1, bw1] = BAYS[3], T = TERRACE, z0 = bw1 - 0.28, hx0 = 2.95, hx1 = 4.3, hy0 = 4.95, hy1 = 6.25, L0 = LOGGIA[0];
+  s.box(bu0, H - 0.1, z0, bu1, FIN, bw1, WHITE, K.render); s.box(bu0 - 0.04, FIN, z0 - 0.04, bu1 + 0.04, FIN + 0.07, bw1 + 0.04, CONC, K.stone); s.box(L0, LOGGIA[2], z0, bu1, hy0, bw1, WHITE, K.render); s.box(L0, hy0, z0, hx0, H, bw1, WHITE, K.render); s.box(hx1, hy0, z0, bu1, H, bw1, WHITE, K.render); s.box(hx0, hy1, z0, hx1, H, bw1, WHITE, K.render);
+  s.rod([-2.4, FIN - 0.5, bw1 - 0.5], [-2.4, FIN + 1.5, bw1 - 0.5], 0.02, '#a4a8aa'); for (let k = 0; k < 7; k++) s.rod([-2.9, FIN + 0.85 + k * 0.09, bw1 - 0.5], [-1.9, FIN + 0.85 + k * 0.09, bw1 - 0.5], 0.008, '#a4a8aa', K.paint, 3); // aerial
+  s.box(T[0], -1.6, T[1], T[2], 3.55, T[3], WHITE, K.render); s.box(T[0], 3.55, T[1], T[2] + 0.12, 3.7, T[3] + 0.1, CONC, K.stone); railing(s, [T[2], T[1] + 0.05], [T[2], T[3] - 0.05], 3.7, 0.95, RUST); railing(s, [T[0], T[3] - 0.05], [T[2], T[3] - 0.05], 3.7, 0.95, RUST);
   s.push(2.3, FIN, bw1 - 0.8); s.box(-0.3, -1.6, -0.3, 0.3, 0.45, 0.3, WHITE, K.render); s.box(-0.4, 0.45, -0.4, 0.4, 0.53, 0.4, CONC, K.stone); s.pop();
 
   // the front, towards the gate: door at the head of the steps, a shuttered window, two slits one above the other
@@ -48,8 +52,8 @@ export function no2(s, potPlant) {
     door(s, 1.2); s.box(-0.1, 3.72, 0, 2.25, 3.88, 1.4, '#dcd9d1', K.render); s.box(-0.08, FLOOR, 1.28, 0.04, 3.72, 1.38, '#e9e9e4', K.paint); // the terrace slab runs on over the door
     s.box(2.12, FLOOR + 1.42, 0, 2.24, FLOOR + 1.5, 0.015, '#c9b27a', K.paint); s.push(2.0, FLOOR + 2.42, 0.1); s.sphere(0, 0, 0, 0.13, '#f1ead6', K.glass, 10); s.box(-0.07, -0.07, -0.1, 0.07, 0.07, -0.05, '#b9b4a6', K.paint); s.pop();
   });
-  on('S', BAYS[3], () => { roll(8.6, 5.9, 2.7, 0.75, 0.75); roll(6.6, 3.5, 1.1, 1.35, 0.9); }); s.push(-7.4, 0, 13.7); s.box(0.9, 0.75, 0, 0.96, 0.8, 0.12, '#8d7a4a', K.paint); s.pop();
-  s.push(-7.4, 0, 13.7); s.quad([4, 1.3, 0.004], [15.6, 1.3, 0.004], [15.6, 6.95, 0.004], [4, 6.95, 0.004], WHITE, K.render, [0, 0, 1, 0, 1, 1, 0, 1], 1); s.pop(); s.push(3.6, 0.05, 14.15); s.lathe([[0, 0.24], [0.6, 0.29], [0.62, 0.31], [0.6, 0.27], [0.5, 0.26]], '#2f7d5c', K.paint, 16); s.pop(); for (let i = 0; i < 4; i++) s.quad([5.4 + i * 0.32, 0.05, 14.3], [5.6 + i * 0.32, 0.05, 14.3], [5.6 + i * 0.32, 1.5 + (i % 2) * 0.35, 13.74], [5.4 + i * 0.32, 1.5 + (i % 2) * 0.35, 13.74], '#9a8a70', K.wood);
+  on('S', BAYS[3], () => { for (const i of [0, 1, 2]) opening(s, 4.68 + i * 1.46, 7.72, 1.36, 0.6, { shut: '#b8432f', roll: 1, sash: '#e9e4d8', frame: '#e4e0d6' }); opening(s, 4.7, 4.85, 1.45, 1.45, { shut: '#b8432f', roll: 1, sash: SASH, frame: '#e4e0d6' }); }); s.push(-7.4, 0, 13.7); s.box(0.9, 0.75, 0, 0.96, 0.8, 0.12, '#8d7a4a', K.paint); s.pop();
+  s.push(-7.4, 0, 13.7); s.quad([0, 6.9, 0.004], [12.1, 6.9, 0.004], [12.1, 9.98, 0.004], [0, 9.98, 0.004], WHITE, K.render, [0, 0, 1, 0, 1, 1, 0, 1], 1); s.pop(); s.push(3.6, 0.05, 14.15); s.lathe([[0, 0.24], [0.6, 0.29], [0.62, 0.31], [0.6, 0.27], [0.5, 0.26]], '#2f7d5c', K.paint, 16); s.pop(); for (let i = 0; i < 4; i++) s.quad([5.4 + i * 0.32, 0.05, 14.3], [5.6 + i * 0.32, 0.05, 14.3], [5.6 + i * 0.32, 1.5 + (i % 2) * 0.35, 13.74], [5.4 + i * 0.32, 1.5 + (i % 2) * 0.35, 13.74], '#9a8a70', K.wood);
   for (const b of [BAYS[1], BAYS[2]]) { on('W', b, (L) => { roll(L * 0.3, 4.6, 1.2, 1.4, 0.4); roll(L * 0.72, 4.6, 1.2, 1.4, 0.7); }); on('E', b, (L) => { roll(L * 0.28, 4.6, 1.3, 1.4, 0.5); opening(s, L * 0.7, 3.95, 1.3, 2.25, { shut: RED, roll: 0.35, sash: SASH, door: true }); s.box(L * 0.42, 3.75, 0, L * 0.96, 3.9, 1.2, CONC, K.stone); railing(s, [L * 0.42, 1.15], [L * 0.96, 1.15], 3.9, 0.95, RUST); roll(L * 0.28, 1.95, 1.3, 1.3, 0.3); roll(L * 0.7, 1.95, 1.3, 1.3, 0.6); }); }
   on('W', BAYS[0], (L) => { slit(1.6, 4.95, 1.55); slit(1.6, 2.15, 1.5); roll(4.4, 4.95, 1.25, 1.35, 0.6); roll(4.4, 2.35, 1.25, 1.2, 0.4); }); on('N', BAYS[0], (L) => { roll(3, 4.95, 1.2, 1.35, 0.5); roll(9, 4.95, 1.2, 1.35, 0.9); roll(9, 2.2, 1.2, 1.35, 0.5); }); on('E', BAYS[0], (L) => roll(L / 2, 4.6, 1.3, 1.4, 0.6));
   on('E', TERRACE, (L) => { opening(s, L / 2, 0.05, 2.6, 2.4, { shut: RED, garage: true, door: true }); });
@@ -67,8 +71,8 @@ export function no2(s, potPlant) {
     s.quad(P(a, -0.6, w1), P(a, -0.6, w0), P(a, y0, w0), P(a, y1, w1), CONC, K.render, null, 1); s.quad(P(b, -0.6, w0), P(b, -0.6, w1), P(b, y1, w1), P(b, y0, w0), CONC, K.render, null, 1); s.quad(P(a, -0.6, w0), P(b, -0.6, w0), P(b, y0, w0), P(a, y0, w0), CONC, K.render, null, 1); beam(s, [(a + b) / 2, y0 + 0.02, w0 + 0.03], [(a + b) / 2, y1 + 0.02, w1], 0.13, 0.03, '#a29b8d', K.stone);
     beam(s, [(a + b) / 2, y0 + 0.62, w0 - 0.05], [(a + b) / 2, y1 + 0.62, w1 - 0.1], 0.045, 0.06, '#9c3a35', K.paint); for (const f of [0.1, 0.9]) { const w = w0 + (w1 - w0) * f, y = y0 + (y1 - y0) * f; s.box((a + b) / 2 - 0.035, y, w - 0.035, (a + b) / 2 + 0.035, y + 0.58, w + 0.035, '#9c3a35', K.paint); } }
   railing(s, [uo + 0.05, st0 - run * N], [uo + 0.05, d1], FLOOR, 0.95, RUST);
-  const l0 = 9.2; s.box(-11.9, -0.5, l0, -9.05, 0.35, l0 + 0.4, '#cfcac0', K.stone); s.box(-11.9, -0.5, 3.4, -11.5, 0.35, l0, '#cfcac0', K.stone); s.box(-11.5, -0.5, 3.4, -9.05, 0.2, l0, '#6a5038', K.stone);
-  for (const [u, w, a, b, y] of [[-9.6, 9.4, 0.17, 0.27, 0.35], [-10.15, 9.42, 0.13, 0.2, 0.35], [-6.9, 14.3, 0.17, 0.26, 0.05], [-6.1, 14.25, 0.2, 0.3, 0.05], [-5.2, 14.3, 0.15, 0.24, 0.05], [-7.75, 13.2, 0.16, 0.22, 0.05], [-6.9, -5.4, 0.2, 0.3, FLOOR], [-6.9, 5.9, 0.2, 0.3, FLOOR]]) potPlant(s, u, y, w, a, b);
+  const l0 = 12.85; s.box(-11.9, -0.5, l0, -9.4, 0.35, l0 + 0.4, '#cfcac0', K.stone); s.box(-15.3, -0.7, l0, -11.9, 0.14, l0 + 0.35, '#cfcac0', K.stone); s.box(-11.9, -0.5, 8.6, -11.6, 0.3, l0, '#cfcac0', K.stone); s.box(-9.6, -0.5, 8.6, -9.4, 0.3, l0, '#cfcac0', K.stone); s.box(-11.6, -0.5, 8.6, -9.6, 0.2, l0, '#6a5038', K.stone);
+  for (const [u, w, a, b, y] of [[-9.75, 13.05, 0.17, 0.27, 0.35], [-10.2, 13.07, 0.13, 0.2, 0.35], [-6.9, 14.3, 0.17, 0.26, 0.05], [-6.1, 14.25, 0.2, 0.3, 0.05], [-5.2, 14.3, 0.15, 0.24, 0.05], [-7.75, 13.2, 0.16, 0.22, 0.05], [-6.9, -5.4, 0.2, 0.3, FLOOR], [-6.9, 5.9, 0.2, 0.3, FLOOR]]) potPlant(s, u, y, w, a, b);
   s.push(-6.5, 0.05, 14.75); s.lathe([[0, 0.13], [0.26, 0.12], [0.3, 0.06]], '#3f6a50', K.paint, 12); s.rod([0.1, 0.08, 0], [0.36, 0.3, 0], 0.014, '#3f6a50'); s.rod([-0.12, 0.05, 0], [-0.2, 0.24, 0], 0.01, '#3f6a50'); s.rod([-0.2, 0.24, 0], [-0.05, 0.32, 0], 0.01, '#3f6a50'); s.pop();
 }
 

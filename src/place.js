@@ -1,7 +1,7 @@
 // Lays out the lane: houses, the first house's yard and kitchen garden, the grancia, poles and verges.
 import * as THREE from 'three';
 import { Solid, K } from './solid.js';
-import { house, grancia, ruin } from './houses.js';
+import { house, villa, VILLA, grancia, ruin } from './houses.js';
 import { BAYS, no2, outline, ironFence, ironGate } from './no2.js';
 import { ape, chair, table, pot, pole, lamp, wire, laundry, fiesta, vespa } from './props.js';
 import { crop, cropGeo, place, TREES } from './plants.js';
@@ -13,7 +13,7 @@ import { FENCE, ORTO, correct, nursery, open } from './around.js';
 export const TH = 0.3246, CO = Math.cos(TH), SI = Math.sin(TH); // the first house stands turned a little from north
 export const W = (u, w) => [u * CO - w * SI, u * SI + w * CO]; // yard measure to world
 export const L = (x, z) => [x * CO + z * SI, -x * SI + z * CO];
-export const GATE = [9.2, 10.3, 14.1], WALL = -15.4, RUIN = [108.5, -968];
+export const GATE = [12.85, 14, 17.8], WALL = -15.4, RUIN = [108.5, -968];
 
 export function layTrees(land) {
   const r = rng(41), out = [], T = land.trees, lane = [...land.scene.lane, ...land.scene.north], homes = land.scene.bld.filter((b) => b.c === 1).map((b) => b.p[0]);
@@ -36,13 +36,15 @@ export function layTrees(land) {
   for (let i = 0; i < land.far.length; i += 4) { const q = r(); put(land.far[i], land.far[i + 1], land.far[i + 2] * 0.8, land.far[i + 3] ? (q < 0.8 ? 'oak' : 'pine') : q < 0.8 ? 'olive' : q < 0.9 ? 'oak' : 'pine', true); }
   // By hand around the first house, following the dark crowns in the photo.
   // South side, from the lane back: conifer, mandarin, fig, lemon, then open space. The two citrus are planted with the yard.
-  for (const [u, w, kind, rad] of [[-10.3, 6.2, 'fir', 2.3], [-10.8, 19, 'fir', 2.5], [1.6, 18.6, 'fig', 2.5], [-12.6, 1, 'olive', 2.1], [-11.5, -10.5, 'olive', 2.6], [-11.5, -17, 'pine', 4.4], [14.9, -3.2, 'fig', 2.1], [22.4, -2.4, 'olive', 2.2], [20.4, 15.6, 'olive', 2.5], [27, 9, 'olive', 2.5], [28.5, 14.5, 'olive', 2.6], [23, 19.5, 'olive', 2.4], [36, 1.5, 'olive', 2.5], [2, -17, 'olive', 2.6], [12, -17.5, 'oak', 3.2]]) { const [x, z] = W(u, w); put(x, z, rad, kind); }
+  for (const [u, w, kind, rad] of [[-12.9, 5.2, 'fir', 2.3], [-7.7, 16.4, 'fir', 2.5], [1.5, 16.9, 'fig', 2.6], [-83, 18.2, 'cypress', 1.5], [-12.6, 1, 'olive', 2.1], [-11.5, -10.5, 'olive', 2.6], [-11.5, -17, 'pine', 4.4], [14.9, -3.2, 'fig', 2.1], [22.4, -2.4, 'olive', 2.2], [20.4, 15.6, 'olive', 2.5], [27, 9, 'olive', 2.5], [28.5, 14.5, 'olive', 2.6], [23, 19.5, 'olive', 2.4], [36, 1.5, 'olive', 2.5], [2, -17, 'olive', 2.6], [12, -17.5, 'oak', 3.2]]) { const [x, z] = W(u, w); put(x, z, rad, kind); }
+  // Between the corner of the yard and the old villa the olives are pruned low, so its upper floor shows above them as in the photo.
+  for (const t of out) { const [u, w] = L(t.x, t.z), f = (-3 - u) / 79; if (f < 0.18 || f > 0.97) continue; const a = (23.8 - w) / f; if (a > 2 && a < 27) { if (t.k !== k('olive')) t.k = k('olive'); t.s = Math.min(t.s, (2.3 + f * 2.2) / 4.3); } }
   return out;
 }
 
 export function paveYard(land) {
   correct(land);
-  pave(land, [[-14, -15], [12, -15], [13, 17.5], [7, 21], [-14, 21.5]].map((p) => W(...p)), 105); pave(land, [[-18, 9], [-7, 9], [-7, 13], [12, 13], [12, 16.4], [-7, 17.6], [-18, 17.6]].map((p) => W(...p)), 255);
+  pave(land, [[-14, -15], [12, -15], [12, 13.4], [-7.4, 13.4], [-9.4, 9], [-14, 9]].map((p) => W(...p)), 105); pave(land, [[-17, 13.2], [-9.4, 13.2], [-9.4, 10], [-7, 10], [-7, 13.4], [12, 13.4], [12, 14.9], [-9.6, 14.9], [-9.6, 18.4], [-17, 18.4]].map((p) => W(...p)), 255);
   pave(land, [[114, -957], [121, -955], [133, -962], [134, -969], [123, -969.5], [115, -963]], 255); // the gravelled space before the casa
   const { g, n } = land.core; g.fillStyle = 'rgb(215,0,40)'; g.beginPath(); [[14, -4.2], [29.5, -4.2], [29.5, 11.5], [14, 11.5]].forEach((p, i) => { const [x, z] = W(p[0] + ORTO[0], p[1] + ORTO[1]); g[i ? 'lineTo' : 'moveTo']((x / 1536 + 0.5) * n, ((z + 330) / 1536 + 0.5) * n); }); g.fill();
   for (const b of land.scene.bld) if (b.c === 1 && b.a < 420 && b.k === 'house') { const c = b.p.reduce((a, p) => [a[0] + p[0] / b.p.length, a[1] + p[1] / b.p.length], [0, 0]); pave(land, b.p.map(([x, z]) => [c[0] + (x - c[0]) * 1.35, c[1] + (z - c[1]) * 1.35]), 210); }
@@ -56,6 +58,7 @@ export function buildPlace(land, looks) {
     if (b.c > 1) continue; b.z = b.p[0][1]; if (b.k === 'greenhouse') continue; if (b.c) solids.push(b.p);
     if (b.k === 'grancia') { gr = grancia(near, b, land); continue; }
     if (b.k === 'hero') { solids.pop(); continue; } if (b.k === 'shed') { nursery(near, land, solids); nursery(stand, land, []); continue; }
+    if (b.id === VILLA) { villa(near, b, land); house(stand, b, land, { near: false }); continue; }
     const c = b.p[0], d = Math.hypot(c[0], c[1]), lane = Math.min(...land.scene.lane.map(([x, z]) => Math.hypot(x - c[0], z - c[1])));
     const close = b.c && (d < 330 || lane < 75); house(close ? near : far, b, land, { near: close }); if (close) house(stand, b, land, { near: false });
   }
@@ -63,12 +66,13 @@ export function buildPlace(land, looks) {
   // ---- No. 2 and its yard, in their own measure
   const s = new Solid(), yAt = (u, w) => h(...W(u, w)) - gy; s.push(0, gy, 0, -TH); no2(s, potPlant); outline.forEach((p) => solids.push(p.map((q) => W(...q))));
   const paved = (u0, w0, u1, w1) => { for (let u = u0; u < u1 - 0.01; u += 1) for (let w = w0; w < w1 - 0.01; w += 1) { const a = Math.min(u1, u + 1), b = Math.min(w1, w + 1), q = (x, z) => [x, yAt(x, z) + 0.05, z]; s.quad(q(u, b), q(a, b), q(a, w), q(u, w), '#ab7b6e', K.fan); } };
-  paved(-15.3, 9.6, -7.4, 17.4); paved(-7.4, 13.7, 11.5, 16);
+  paved(-15.3, 13.2, -9.3, 18.4); paved(-9.3, 9.6, -7.4, 15); paved(-7.4, 13.7, 11.5, 15); // the grass begins where the front paving ends
+  for (const [a, b, c, d] of [[-9.34, 15, -9.18, 18.5], [-15.3, 18.4, -9.18, 18.56], [-9.3, 14.94, 11.5, 15.08]]) for (let u = a; u < c - 0.01; u += 2) { const e = Math.min(c, u + 2), y = yAt((u + e) / 2, (b + d) / 2); s.box(u, y - 0.3, b, e, y + 0.085, d, '#bcb7ab', K.stone); }
   ironFence(s, [WALL, -20], [WALL, -5.9], yAt); ironFence(s, [WALL, -3], [WALL, GATE[0]], yAt); ironFence(s, [WALL, GATE[2]], FENCE[0], yAt); FENCE.slice(1).forEach((p, i) => ironFence(s, FENCE[i], p, yAt)); ironGate(s, WALL, ...GATE, yAt);
   ironFence(s, [WALL + 1.1, -1.6], [-7.45, -1.6], yAt); for (let i = 0; i < 6; i++) { const a = WALL + 1.1 + i * 1.14, b = a + 1.14, y0 = yAt(a, -1.5) + 0.2, y1 = yAt(b, -1.5) + 0.2; s.quad([a, y0, -1.56], [b, y1, -1.56], [b, y1 + 1.42, -1.56], [a, y0 + 1.42, -1.56], '#2c7a68', K.cloth, [i, 0, i + 1, 0, i + 1, 1, i, 1]); } // green netting on the fence towards next door
   { const y = yAt(WALL, -4.4), g = '#7d868c'; for (const w of [-5.8, -4.6, -3.1]) s.box(WALL - 0.08, y - 0.4, w - 0.08, WALL + 0.08, y + 1.95, w + 0.08, g, K.paint); s.box(WALL - 0.02, y + 0.1, -5.72, WALL + 0.02, y + 1.8, -4.68, g, K.paint); s.box(WALL - 0.02, y + 0.1, -4.52, WALL + 0.02, y + 1.8, -3.18, g, K.paint); } // next door's grey gate
-  table(s, -11.4, 14.6, 0.25, 0.05); chair(s, -12.2, 15.6, 2.9, 0.05); chair(s, -10.9, 15.7, 3.4, 0.05); chair(s, -12.1, 13.6, 0.2, 0.05); chair(s, -8.3, 16.7, -2.4, 0.05);
-  s.push(-9, 0.05, 12.3, 2.75); vespa(s); s.pop(); { const u = -16.75, w = -10.2; s.push(u, yAt(u, w), w, Math.PI); fiesta(s); s.pop(); }
+  table(s, -10.8, 16.9, 0.1, 0.05); chair(s, -11.5, 17.85, 2.9, 0.05); chair(s, -10.3, 17.9, 3.4, 0.05); chair(s, -11.4, 15.9, 0.2, 0.05); chair(s, -10.1, 15.85, -0.2, 0.05);
+  s.push(-12.6, 0.05, 13.95, 4.5); vespa(s); s.pop(); { const u = -16.75, w = -10.2; s.push(u, yAt(u, w), w, Math.PI); fiesta(s); s.pop(); }
   laundry(s, [11, -12.4], [18, -12.4], 1.95, [[1.5, 1.35, '#f2f0e8'], [0.55, 0.75, '#5f87b5'], [0.5, 0.95, '#3f5276', 'legs'], [0.6, 0.7, '#d9694a'], [1.2, 1.2, '#e9d9a8'], [0.5, 0.6, '#f0eee6']]);
   // canes, posts and a tap for the orto
   for (let i = 0; i < 9; i++) { const u = 14.2 + ORTO[0] + i * 1.88; for (const w of [-4.4 + ORTO[1], 11.6 + ORTO[1]]) { const y = h(...W(u, w)) - gy; s.rod([u, y - 0.2, w], [u, y + 1.05, w], 0.03, '#8a7350', K.wood, 5); if (i) for (const q of [0.35, 0.7, 1]) { const v = u - 1.88, y1 = h(...W(v, w)) - gy; s.rod([v, y1 + q, w], [u, y + q, w], 0.005, '#8d9092', K.paint, 3); } } }
@@ -81,10 +85,10 @@ export function buildPlace(land, looks) {
   const rnd = (n, f) => Array.from({ length: n }, () => f()).filter(Boolean);
   pots.forEach(([p, k], i) => { p.y += 0; }); green('lemon', pots.filter((p) => p[1] > 1.4).map(([p]) => place(p.x, p.y, p.z, 1.15, p.x))); for (let v = 0; v < 2; v++) green('geranium', pots.filter((p, i) => p[1] <= 1.4 && i % 2 === v).map(([p, k]) => place(p.x, p.y, p.z, k, p.x)), v);
   const along2 = (kind, a, b, step, seeds, sc = 1, off = 0) => { const L2 = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L2 / step)), yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let v = 0; v < seeds; v++) green(kind, Array.from({ length: n }, (_, i) => i).filter((i) => (i * 7 + (i >> 2)) % seeds === v).map((i) => { const f = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; return place(x, h(x, z) - 0.05, z, sc * (0.97 + r() * 0.06), yaw + (r() < 0.5 ? Math.PI : 0)); }), v + off); };
-  along2('hedge', W(WALL + 0.55, -2.8), W(WALL + 0.55, 8.9), 1.1, 2); along2('hedge', W(WALL + 0.55, -19.8), W(WALL + 0.55, -6.1), 1.1, 2); along2('jasmine', W(WALL + 0.5, 14.8), W(WALL + 0.5, 21.6), 1, 2); along2('jasmine', W(-14.6, 21.4), W(-6, 21.3), 1.15, 2);
-  { const at = (l) => l.map(([u, w, y, k, a]) => { const [x, z] = W(u, w); return place(x, gy + y, z, k, a - TH); }); green('rose', at([[-10.2, 8.3, 0.2, 1.12, 0]])); green('daisy', at([[-11.3, 9.2, 0.3, 1, 0], [-10.6, 9.25, 0.3, 0.8, 2.6]])); green('geranium', at([[-11.2, 4.4, 0.2, 1.2, 0], [-10.4, 4.1, 0.2, 1.1, 2]]), 1); }
-  green('mandarin', [W(-4.6, 18.7)].map(([x, z]) => place(x, h(x, z), z, 1.05, 0.6))); green('lemontree', [W(7.4, 18.3)].map(([x, z]) => place(x, h(x, z), z, 1.1, 2.1)));
-  green('oleander', [[12.6, 17.2], [-8, 20.9]].map(([u, w]) => { const [x, z] = W(u, w); return place(x, h(x, z), z, 0.95 + r() * 0.3, r() * 6); })); green('rosemary', [[-13.9, 8.6], [-1.6, 16.5], [10.2, 14.6]].map(([u, w]) => { const [x, z] = W(u, w); return place(x, h(x, z), z, 1.1, r() * 6); }));
+  along2('hedge', W(WALL + 0.55, -2.8), W(WALL + 0.55, 12.5), 1.1, 2); along2('hedge', W(WALL + 0.55, -19.8), W(WALL + 0.55, -6.1), 1.1, 2); along2('jasmine', W(WALL + 0.5, 18.1), W(WALL + 0.5, 19.4), 1, 2); along2('jasmine', W(-14.6, 19.2), W(-12.2, 19.2), 1, 2); along2('jasmine', W(4.6, 19.2), W(8.6, 19.1), 0.95, 2);
+  { const at = (l) => l.map(([u, w, y, k, a]) => { const [x, z] = W(u, w); return place(x, gy + y, z, k, a - TH); }); green('rose', at([[-10.4, 12, 0.2, 1.12, 0]])); green('daisy', at([[-11.4, 12.85, 0.3, 1, 0], [-10.7, 12.9, 0.3, 0.8, 2.6]])); green('geranium', at([[-11.2, 9.6, 0.2, 1.2, 0], [-10.4, 9.3, 0.2, 1.1, 2]]), 1); }
+  green('mandarin', [W(-2.9, 16.7)].map(([x, z]) => place(x, h(x, z), z, 1.05, 0.6))); green('lemontree', [W(6.4, 16.9)].map(([x, z]) => place(x, h(x, z), z, 1.1, 2.1)));
+  green('oleander', [[12, 16.6]].map(([u, w]) => { const [x, z] = W(u, w); return place(x, h(x, z), z, 0.95 + r() * 0.3, r() * 6); })); green('rosemary', [[-13.9, 8.6], [-13.2, 18.95], [10.6, 15.7]].map(([u, w]) => { const [x, z] = W(u, w); return place(x, h(x, z), z, 1.1, r() * 6); }));
   { const l = [[33, 14], [20, -4.6]].map(([u, w]) => { const [x, z] = W(u, w); return place(x, h(x, z), z, 1.15, r() * 6); }); green('pear', l); }
   // the tall clipped cypress hedges on the right-hand side as you walk down
   { const N0 = land.scene.north, L0 = [...land.scene.lane].reverse(), side = (P, off, z0, z1) => { for (let i = 0; i < P.length - 1; i++) { let [a, b] = P[i], [c, d] = P[i + 1]; if (b < z1 || d > z0) continue; const q = Math.hypot(c - a, d - b), nx = -(d - b) / q, nz = (c - a) / q, cl = (t) => clamp((t - b) / (d - b)), f0 = cl(z0), f1 = cl(z1), p = (f) => [a + (c - a) * f + nx * off, b + (d - b) * f + nz * off]; along2('cyhedge', p(f0), p(f1), 1.15, 3); } }; side(L0, 4.3, -50, -112); side(N0, 3.5, -838, -874); }
@@ -95,8 +99,8 @@ export function buildPlace(land, looks) {
   // ---- the lane: poles and wires on its east side, wild verges
   const line = [...land.scene.lane].reverse().slice(5).concat(land.scene.north), pts = []; { let acc = 20; for (let i = 0; i < line.length - 1; i++) { const [a, b] = line[i], [c, d] = line[i + 1], len = Math.hypot(c - a, d - b); while (acc < len) { const f = acc / len; pts.push([a + (c - a) * f, b + (d - b) * f, (c - a) / len, (d - b) / len]); acc += 38; } acc -= len; } }
   let prev = null; pts.filter(([, z]) => z > -815).forEach(([x, z, dx, dz], i) => { const X = x + dz * -3.1, Z = z + dx * 3.1, y = h(X, Z), yaw = Math.atan2(-dz * -1, dx * -1); lamp(near, X, y, Z, Math.atan2(dz, -dx), i % 2 === 0); const e = [X, y + 6.7, Z]; if (prev) wire(near, prev, e, 0.7); prev = e; });
-  { const [x, z] = W(WALL - 0.5, 22.7), y = h(x, z); lamp(near, x, y, z, 0, false); const [a, b] = W(-7, 8); wire(near, [x, y + 6.7, z], [a, gy + 7, b], 0.4); }
-  const verge = (n, spread, from = 0, to = 1) => rnd(n, () => { const i = Math.floor((from + r() * (to - from)) * (line.length - 1)), [a, b] = line[i], [c, d] = line[i + 1], f = r(), len = Math.hypot(c - a, d - b), q = (r() < 0.5 ? -1 : 1) * (2.7 + r() * spread), x = a + (c - a) * f - ((d - b) / len) * q, z = b + (d - b) * f + ((c - a) / len) * q, [u, w] = L(x, z); if (u > WALL - 0.4 && u < 31 && w > -20 && w < 28) return null; if (x > 103 && x < 141 && z > -976 && z < -950) return null; return [x, z]; });
+  { const [x, z] = W(WALL - 0.5, 20.3), y = h(x, z); lamp(near, x, y, z, 0, false); const [a, b] = W(-7, 8); wire(near, [x, y + 6.7, z], [a, gy + 7, b], 0.4); }
+  const verge = (n, spread, from = 0, to = 1) => rnd(n, () => { const i = Math.floor((from + r() * (to - from)) * (line.length - 1)), [a, b] = line[i], [c, d] = line[i + 1], f = r(), len = Math.hypot(c - a, d - b), q = (r() < 0.5 ? -1 : 1) * (2.7 + r() * spread), x = a + (c - a) * f - ((d - b) / len) * q, z = b + (d - b) * f + ((c - a) / len) * q, [u, w] = L(x, z); if (u > WALL - 0.4 && u < 31 && w > -20 && w < 26.5) return null; if (x > 103 && x < 141 && z > -976 && z < -950) return null; return [x, z]; });
   const N1 = land.scene.north, offTrack = ([x, z]) => { if (z > -815) return true; for (let i = 0; i < N1.length - 1; i++) { const [a, b] = N1[i], [c, d] = N1[i + 1]; if (z > b + 3 || z < d - 3) continue; const q = Math.hypot(c - a, d - b), side = (-(d - b) * (x - a) + (c - a) * (z - b)) / q; if (Math.abs(side) < 2.3 || (side > 0 && side < 7 && z > -882 && z < -826)) return false; } return true; };
   const sow = (kind, list, lo, hi, seeds) => { list = list.filter(offTrack); for (let v = 0; v < seeds; v++) green(kind, list.filter((_, i) => i % seeds === v).map(([x, z]) => place(x, h(x, z), z, lo + r() * (hi - lo), r() * 6.28)), v); };
   sow('poppy', verge(1500, 2.6), 0.8, 1.35, 3); sow('fennel', verge(420, 2.2), 0.7, 1.15, 3); sow('reed', [...verge(170, 1.8, 0.72, 1), ...rnd(30, () => [121.4 + r() * 4, -956 + r() * 6]), ...rnd(50, () => [111 + r() * 5, -1000 + r() * 24])], 0.8, 1.2, 3); sow('pear', verge(16, 1.5), 0.8, 1.3, 2);

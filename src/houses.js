@@ -81,6 +81,33 @@ export function house(s, b, land, opt = {}) {
   s.pop(); return { th, y: y0, H, Q, c, sn, rects };
 }
 
+// The old villa among the olives, straight across the lane from No. 2: cream walls with brick-and-stone corners, a cornice of
+// roof tiles with a low attic above it, an old hipped roof and its little roofed chimneys. Its two far sides are guesses.
+export const VILLA = 415301738;
+export function villa(s, b, land) {
+  const [A, , C, D] = b.p, L = Math.hypot(A[0] - D[0], A[1] - D[1]), B = Math.hypot(D[0] - C[0], D[1] - C[1]), y = Math.max(...b.p.map((p) => land.height(...p))) + 0.1; // D to A is the south front, A runs north along the lane side
+  const cream = '#eadcb4', pale = '#f1e8cd', stone = '#cbb58c', brick = '#b98a62', green = '#8fa392', tiles = '#b58c68', co = 6.95, eave = 8.35;
+  s.push(D[0], y, D[1], Math.atan2(-(A[1] - D[1]), A[0] - D[0])); s.box(0, -2.5, -B, L, eave, 0, cream, K.plaster);
+  const face = (x, z, yaw, len, f) => { s.push(x, 0, z, yaw);
+    s.box(-0.04, -2.5, -0.1, len + 0.04, 0.7, 0.05, stone, K.stone); s.box(-0.03, 3.5, -0.1, len + 0.03, 3.68, 0.07, pale, K.stone);
+    for (let i = 0; i * 0.34 < co - 1.05; i++) { const w = i % 2 ? 0.5 : 0.78, y0 = 0.7 + i * 0.34, c = i % 3 ? stone : brick; for (const q of [0, 1]) s.box(q ? len - w : -0.05, y0 + 0.02, -0.1, q ? len + 0.05 : w, y0 + 0.32, 0.05, c, i % 3 ? K.stone : K.brick); } // the corners
+    s.box(-0.1, co - 0.42, -0.1, len + 0.1, co - 0.2, 0.1, pale, K.plaster); s.box(-0.24, co - 0.2, -0.1, len + 0.24, co - 0.08, 0.24, pale, K.plaster);
+    for (let q = -0.3; q < len + 0.3; q += 0.24) s.rod([q, co + 0.11, -0.02], [q, co - 0.01, 0.42], 0.085, (q * 50) & 1 ? '#a8744f' : '#c08a62', K.stone, 5); // the tile cornice
+    for (const q of [0.85, len - 0.85]) s.box(q - 0.03, co + 0.12, -0.02, q + 0.03, eave - 0.1, 0.03, stone, K.stone); s.box(-0.08, eave - 0.16, -0.05, len + 0.08, eave, 0.12, pale, K.plaster); f(len); s.pop(); };
+  const win = (x, y0, h = 1.75, ajar = 0.05, pers = true) => { opening(s, x, y0, 1, h, { shut: green, pers, ajar, frame: pale }); s.box(x - 0.85, y0 + h + 0.42, 0, x + 0.85, y0 + h + 0.54, 0.24, pale, K.stone); s.box(x - 0.72, y0 + h + 0.3, 0, x + 0.72, y0 + h + 0.42, 0.12, stone, K.stone); }; // each under its own little shelf
+  const shutUp = (x) => { win(x, 4.15, 1.75, 0, false); s.box(x - 0.5, 4.15, 0, x - 0.01, 5.9, 0.09, green, K.slats); s.box(x + 0.01, 4.15, 0, x + 0.5, 5.9, 0.09, green, K.slats); };
+  const dark = (x, y0, w = 1.15, h = 1.5) => opening(s, x, y0, w, h, { frame: pale, sash: '#5c4a38', lit: true });
+  face(0, 0, 0, L, (l) => { shutUp(l * 0.3); shutUp(l * 0.7); win(l * 0.3, 1.1, 1.75, 0.5); win(l * 0.7, 1.1); });
+  face(L, 0, Math.PI / 2, B, (l) => {
+    for (const f of [0.34, 0.6, 0.85]) dark(l * f, 4.2); s.box(l * 0.2, 3.5, 0, l * 0.95, 3.68, 1.25, pale, K.stone); railing(s, [l * 0.2, 1.2], [l * 0.95, 1.2], 3.68, 1, '#c9c8c0'); for (const f of [0.2, 0.95]) railing(s, [l * f, 0.05], [l * f, 1.2], 3.68, 1, '#c9c8c0');
+    win(l * 0.2, 1.1); opening(s, l * 0.48, 0.05, 1.2, 2.5, { door: true, wood: '#5b4430', frame: stone }); win(l * 0.78, 1.1);
+  });
+  face(L, -B, Math.PI, L, (l) => { for (const f of [0.3, 0.7]) { win(l * f, 4.15); win(l * f, 1.1); } }); face(0, -B, -Math.PI / 2, B, (l) => { for (const f of [0.2, 0.5, 0.8]) { win(l * f, 4.15); win(l * f, 1.1); } });
+  hip(s, [0, -B, L, 0], eave + 0.14, 0.42, 0.42, tiles); for (const q of [[-0.42, 0.42, L + 0.42, 0.42], [L + 0.42, 0.42, L + 0.42, -B - 0.42]]) { const n = Math.round(Math.hypot(q[2] - q[0], q[3] - q[1]) / 0.24); for (let i = 0; i <= n; i++) s.sphere(q[0] + ((q[2] - q[0]) * i) / n, eave + 0.16, q[1] + ((q[3] - q[1]) * i) / n, 0.09, i % 3 ? '#a8744f' : '#c49a74', K.stone, 5); } // the tile ends along the eaves
+  const stack = (x, z, h) => { const t = eave + 0.3, w = 0.36; s.box(x - w, t - 0.5, z - w, x + w, t + h, z + w, cream, K.plaster); for (const a of [-1, 1]) for (const c of [-1, 1]) s.box(x + a * 0.27 - 0.08, t + h, z + c * 0.27 - 0.08, x + a * 0.27 + 0.08, t + h + 0.34, z + c * 0.27 + 0.08, brick, K.brick); s.box(x - 0.2, t + h, z - 0.2, x + 0.2, t + h + 0.3, z + 0.2, '#3a2f28', K.plain); hip(s, [x - w, z - w, x + w, z + w], t + h + 0.42, 0.22, 0.45, '#8d6a50'); };
+  stack(1.1, -1.5, 1.5); stack(3.6, -1.2, 1.7); stack(L - 1, -B * 0.62, 1.5); antenna(s, L - 1, eave + 2.4, -B * 0.62 - 0.5); s.pop();
+}
+
 // The casa abbandonata, once the grancia of San Sisto: a square brick tower. Its front is the 2004 photographs, straightened.
 export function grancia(s, b, land) {
   const cx = b.p.reduce((a, p) => a + p[0], 0) / 4, cz = b.p.reduce((a, p) => a + p[1], 0) / 4, y = land.height(cx, cz) - 0.1, w = 4.4, h1 = 5.2, h2 = 9.5, h3 = 11.75, ap = 13.45, pk = '#cdae72'; s.push(cx, y, cz, 0);

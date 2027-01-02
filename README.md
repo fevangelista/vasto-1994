@@ -34,7 +34,7 @@ Guessed in the new places: heights and fronts of ordinary town houses, the exact
 (the 1994 photo shows the rows, not the colours), the shape of the headland and valley at Punta Aderci (the elevation data misses them), and the
 log railing there, which may be newer: the nature reserve dates from 1998. At No. 2: the line of the netted fence.
 
-From memory: the side yard south of No. 2, about 8 m deep, with a cone-shaped conifer, a mandarin, a fig and a lemon from the lane back, then open space.
+From memory: the side yard south of No. 2, about 5 m deep, with a cone-shaped conifer, a mandarin, a fig and a lemon from the lane back, then open space. Recent street photos set the size of the paved front (the grass starts where it ends), the south wall's windows and the old villa straight across the lane; the villa's two far sides and its ground floor are guesses.
 
 Imagined: the back and north side of No. 2, the kitchen garden and where it lay (it was moved off the drive that shows in the 1994 photo), the crop in the field to the east,
 what the long building and the white rows to the south were (drawn as a shed and plastic tunnels), the red cat, neighbours' house colours and windows,
